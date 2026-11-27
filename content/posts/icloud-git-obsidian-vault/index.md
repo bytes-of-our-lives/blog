@@ -98,6 +98,8 @@ I use one Mac for Git: the iPhone edits and views notes, iCloud delivers them, a
 
 ## Create the Backup Repository
 
+You can set up the backup from the terminal without installing an Obsidian plugin.
+
 First, keep the vault available offline.
 Obsidian's [iCloud guidance][obsidian-icloud] recommends **Keep Downloaded** on current macOS versions.
 An offloaded file is unavailable to both Obsidian and Git; no repository layout changes that.
@@ -256,17 +258,16 @@ git -C "$VAULT" worktree add --detach "$HOME/Git/obsidian-review" main
 git -C "$VAULT" worktree remove "$HOME/Git/obsidian-review"
 ```
 
-This is the same separation principle applied one more time: keep operations that can rewrite many checked-out files away from the directory whose job is to synchronize them.
+I keep checkouts that could rewrite the whole vault outside the folder iCloud syncs, so I can open an old version of a note on my MacBook without changing the copy on my iPhone.
 
-## A Small Boundary with a Large Payoff
+## What Belongs in the Synced Folder
 
-iCloud remains responsible for making current notes available on Apple devices.
-Git records how those notes change.
-The private remote keeps that history off the MacBook.
-AI agents can work quickly without making their first draft the only draft.
+I wanted version history for the vault I already use on my MacBook and iPhone.
+iCloud keeps the current notes in sync, and I push my commits to a private GitHub repository so I have a backup if I lose the MacBook.
 
-The setup needs no Obsidian plugin and prescribes no scheduler.
-Its useful part is the boundary: the vault is synced, the Git database is not, and each tool remains responsible for the state it actually understands.
+iCloud treats a file Git replaces just like one I change in Obsidian.
+That's why I keep the Git database and my extra worktrees under `~/Git`, outside the synced folder.
+Git can check out last week's vault there while iCloud keeps today's notes on both devices.
 
 [git-faq]: https://git-scm.com/docs/gitfaq#Documentation/gitfaq.txt-HowdoIsyncaworkingtreeacrosssystems
 [git-init]: https://git-scm.com/docs/git-init#Documentation/git-init.txt---separate-git-dirltgit-dirgt
