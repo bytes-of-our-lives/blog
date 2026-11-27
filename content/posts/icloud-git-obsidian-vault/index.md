@@ -203,8 +203,8 @@ That policy is deliberately boring.
 Run it manually, schedule it, wrap it in a script, or have an agent propose a commit.
 The repository layout does not impose a backup cadence.
 
-Remember that an iPhone edit enters Git history only after it reaches the MacBook and a commit is pushed.
-iCloud handles delivery; the commit and remote push create the versioned, off-device backup.
+Once an iPhone edit reaches my MacBook, I can commit it locally.
+Pushing that commit puts a copy on GitHub.
 
 ## Give the Setup to an Agent
 
