@@ -205,8 +205,7 @@ iCloud handles delivery; the commit and remote push create the versioned, off-de
 
 ## Give the Setup to an Agent
 
-Knowing the right terms is usually enough for a capable coding agent to adapt the procedure to an existing machine.
-The important part is making it inspect before acting.
+Before an agent moves anything, I want it to find out whether the vault already has a Git history.
 
 ```text
 Read this article first:
@@ -236,8 +235,6 @@ outside iCloud, the intended files are committed, and the remote is pushed.
 Do not switch branches in the iCloud working tree merely to inspect another
 revision. Use a linked worktree outside iCloud instead.
 ```
-
-The prompt is plan-first because repository discovery is cheap and reconstructing carelessly replaced history is not.
 
 ## Inspect Revisions Without Making iCloud Replay Them
 
