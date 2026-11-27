@@ -98,15 +98,19 @@ I read and edit notes on either device, and I run Git only on my MacBook.
 
 ## Create the Backup Repository
 
+You can set up the backup from the terminal without installing an Obsidian plugin.
+
 First, keep the vault available offline.
 Obsidian's [iCloud guidance][obsidian-icloud] recommends **Keep Downloaded** on current macOS versions.
 An offloaded file is unavailable to both Obsidian and Git; no repository layout changes that.
 
-For readability, the examples use three shell variables from here on: the vault path, the external Git directory, and the private GitHub repository.
-Their values are illustrative; use paths and a repository name appropriate to your machine and account.
+In Finder, open iCloud Drive and find the folder with the Obsidian icon.
+Open your vault there and check for a note you recognize.
+Replace the example path in `VAULT` with the vault folder's full pathname from Finder.
+Choose a path outside iCloud for `VAULT_GIT_DIR` and set `REPO` to the owner and name of your private GitHub repository.
 
 ```shell
-VAULT="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Obsidian/MyVault"
+VAULT="$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/path/to/your/existing/vault"
 VAULT_GIT_DIR="$HOME/Git/obsidian-vault.git"
 REPO="OWNER/obsidian-vault"
 ```
@@ -142,10 +146,9 @@ Inspect the rest of `.obsidian/` rather than blindly excluding it; plugin config
 # The destination's parent directory must already exist.
 mkdir -p "$(dirname "$VAULT_GIT_DIR")"
 
-git init \
+git -C "$VAULT" init \
     --initial-branch=main \
-    --separate-git-dir="$VAULT_GIT_DIR" \
-    "$VAULT"
+    --separate-git-dir="$VAULT_GIT_DIR"
 ```
 
 The [`--separate-git-dir` option][git-init] initializes the real repository at `$VAULT_GIT_DIR` and writes a `.git` pointer file at the vault root.
@@ -201,8 +204,7 @@ Pushing that commit puts a copy on GitHub.
 
 ## Give the Setup to an Agent
 
-Knowing the right terms is usually enough for a capable coding agent to adapt the procedure to an existing machine.
-The important part is making it inspect before acting.
+Before an agent moves anything, I want it to find out whether the vault already has a Git history.
 
 ```text
 Read this article first:
@@ -232,8 +234,6 @@ outside iCloud, the intended files are committed, and the remote is pushed.
 Do not switch branches in the iCloud working tree merely to inspect another
 revision. Use a linked worktree outside iCloud instead.
 ```
-
-The prompt is plan-first because repository discovery is cheap and reconstructing carelessly replaced history is not.
 
 ## Inspect Revisions Without Making iCloud Replay Them
 
