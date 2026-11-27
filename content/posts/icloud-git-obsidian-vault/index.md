@@ -50,10 +50,6 @@ iCloud Drive/
             └── logs/
 ```
 
-Git is behaving correctly.
-iCloud is behaving correctly.
-They simply disagree about what those files mean.
-
 ## Separate the Working Tree from the Git Directory
 
 A Git repository does not require its database to live in a `.git` directory beside the checked-out files.
