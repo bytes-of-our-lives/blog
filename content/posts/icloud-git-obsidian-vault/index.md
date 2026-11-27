@@ -17,11 +17,9 @@ I use Obsidian on a MacBook and an iPhone.
 iCloud makes that pleasantly uneventful: I write mostly on the MacBook, sometimes write on the phone, and expect the same notes to appear on both.
 
 I also let AI agents work in the vault.
-That changes the risk profile.
-
 An agent can reorganize, rewrite, or delete more notes in one command than I would touch manually in an afternoon.
-Git gives me a diff before I accept the work, a commit when I do, and a known route back when the result is wrong.
-It limits the blast radius without making the agent less useful.
+I can review the diff before I commit.
+If an agent mangles a note, I can get the last committed version back.
 
 iCloud and Git answer different questions:
 
