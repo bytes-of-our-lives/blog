@@ -258,7 +258,8 @@ I keep checkouts that could rewrite the whole vault outside the folder iCloud sy
 I wanted version history for the vault I already use on my MacBook and iPhone.
 iCloud keeps the current notes in sync, and I push my commits to a private GitHub repository so I have a backup and detailed history.
 
-iCloud treats a file Git replaces just like one I change in Obsidian.
+My vault is still a working tree after I move Git's database out of iCloud.
+If I switch branches in that folder, iCloud treats a file Git replaces just like one I change in Obsidian.
 That's why I keep the Git database and my extra worktrees outside the synced folder.
 I can check out last week's vault in one of those worktrees while iCloud keeps today's notes on both devices.
 
