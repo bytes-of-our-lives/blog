@@ -259,7 +259,7 @@ iCloud keeps the current notes in sync, and I push my commits to a private GitHu
 
 iCloud treats a file Git replaces just like one I change in Obsidian.
 That's why I keep the Git database and my extra worktrees outside the synced folder.
-Git can check out last week's vault there while iCloud keeps today's notes on both devices.
+I can check out last week's vault in one of those worktrees while iCloud keeps today's notes on both devices.
 
 [git-faq]: https://git-scm.com/docs/gitfaq#Documentation/gitfaq.txt-HowdoIsyncaworkingtreeacrosssystems
 [git-init]: https://git-scm.com/docs/git-init#Documentation/git-init.txt---separate-git-dirltgit-dirgt
