@@ -250,6 +250,7 @@ git -C "$VAULT" worktree add --detach "$HOME/Git/obsidian-review" main
 git -C "$VAULT" worktree remove "$HOME/Git/obsidian-review"
 ```
 
+If my terminal is already open in the vault, I'm still tempted to switch branches for a quick look.
 I keep checkouts that could rewrite the whole vault outside the folder iCloud syncs, so I can open an old version of a note on my MacBook without changing the copy on my iPhone.
 
 ## What Belongs in the Synced Folder
