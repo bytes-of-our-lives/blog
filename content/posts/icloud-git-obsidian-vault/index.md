@@ -17,11 +17,9 @@ I use Obsidian on a MacBook and an iPhone.
 iCloud makes that pleasantly uneventful: I write mostly on the MacBook, sometimes write on the phone, and expect the same notes to appear on both.
 
 I also let AI agents work in the vault.
-That changes the risk profile.
-
 An agent can reorganize, rewrite, or delete more notes in one command than I would touch manually in an afternoon.
-Git gives me a diff before I accept the work, a commit when I do, and a known route back when the result is wrong.
-It limits the blast radius without making the agent less useful.
+I can review the diff before I commit.
+If an agent mangles a note, I can get the last committed version back.
 
 iCloud and Git answer different questions:
 
@@ -51,10 +49,6 @@ iCloud Drive/
             ├── index
             └── logs/
 ```
-
-Git is behaving correctly.
-iCloud is behaving correctly.
-They simply disagree about what those files mean.
 
 ## Separate the Working Tree from the Git Directory
 
@@ -90,7 +84,7 @@ This does not turn iCloud into a Git-aware filesystem, nor does it guarantee tha
 It removes the most consequential shared state from the sync boundary: the repository database itself.
 That is the pragmatic trade I wanted, and it has worked reliably for me.
 
-I use one Mac for Git: the iPhone edits and views notes, iCloud delivers them, and the MacBook commits and pushes them.
+I read and edit notes on either device, and I run Git only on my MacBook.
 
 > **More than one Mac requires more setup.**
 > iCloud syncs the `.git` pointer file along with the vault, but `--separate-git-dir` writes an absolute path to a repository that exists only on the local Mac.
@@ -197,17 +191,13 @@ $ git -C "$VAULT" status --short
 # No output: the working tree is clean.
 ```
 
-### Back Up on Your Own Schedule
+### When I Commit and Push
 
 I live in the terminal, so I commit when a coherent set of changes is ready.
 Sometimes I ask an agent to review the diff and commit it for me.
 
-That policy is deliberately boring.
-Run it manually, schedule it, wrap it in a script, or have an agent propose a commit.
-The repository layout does not impose a backup cadence.
-
-Remember that an iPhone edit enters Git history only after it reaches the MacBook and a commit is pushed.
-iCloud handles delivery; the commit and remote push create the versioned, off-device backup.
+Once an iPhone edit reaches my MacBook, I can commit it locally.
+Pushing that commit puts a copy on GitHub.
 
 ## Give the Setup to an Agent
 
