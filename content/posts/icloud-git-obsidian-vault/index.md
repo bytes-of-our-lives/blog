@@ -237,15 +237,10 @@ revision. Use a linked worktree outside iCloud instead.
 
 ## Inspect Revisions Without Making iCloud Replay Them
 
-Once the vault is versioned, it is tempting to switch its working tree to an old commit or another branch for inspection.
-Do not do that casually.
+If I check out an old revision in the live vault, Git can replace many notes at once.
+iCloud can send those older versions to my iPhone, then send the current ones again when I switch back.
 
-A checkout may replace many files in the live vault.
-iCloud will reasonably interpret those replacements as new local changes and begin synchronizing them to connected devices.
-Switching back rewrites the files again.
-Git may be doing exactly what you asked while iCloud creates a great deal of work you did not intend.
-
-Instead, use an ordinary detached worktree outside iCloud:
+I use a detached worktree outside iCloud for the checkout.
 
 ```shell
 # Replace main with any commit, tag, or branch you want to inspect.
