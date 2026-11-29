@@ -194,14 +194,10 @@ $ git -C "$VAULT" status --short
 # No output: the working tree is clean.
 ```
 
-### Back Up on Your Own Schedule
+### When I Commit and Push
 
 I live in the terminal, so I commit when a coherent set of changes is ready.
 Sometimes I ask an agent to review the diff and commit it for me.
-
-That policy is deliberately boring.
-Run it manually, schedule it, wrap it in a script, or have an agent propose a commit.
-The repository layout does not impose a backup cadence.
 
 Once an iPhone edit reaches my MacBook, I can commit it locally.
 Pushing that commit puts a copy on GitHub.
