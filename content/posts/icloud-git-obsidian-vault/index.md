@@ -237,15 +237,10 @@ revision. Use a linked worktree outside iCloud instead.
 
 ## Inspect Revisions Without Making iCloud Replay Them
 
-Once the vault is versioned, it is tempting to switch its working tree to an old commit or another branch for inspection.
-Do not do that casually.
+If I check out an old revision in the live vault, Git can replace many notes at once.
+iCloud can send those older versions to my iPhone, then send the current ones again when I switch back.
 
-A checkout may replace many files in the live vault.
-iCloud will reasonably interpret those replacements as new local changes and begin synchronizing them to connected devices.
-Switching back rewrites the files again.
-Git may be doing exactly what you asked while iCloud creates a great deal of work you did not intend.
-
-Instead, use an ordinary detached worktree outside iCloud:
+I use a detached worktree outside iCloud for the checkout.
 
 ```shell
 # Replace main with any commit, tag, or branch you want to inspect.
@@ -255,17 +250,18 @@ git -C "$VAULT" worktree add --detach "$HOME/Git/obsidian-review" main
 git -C "$VAULT" worktree remove "$HOME/Git/obsidian-review"
 ```
 
-This is the same separation principle applied one more time: keep operations that can rewrite many checked-out files away from the directory whose job is to synchronize them.
+If my terminal is already open in the vault, I'm still tempted to switch branches for a quick look.
+I keep checkouts that could rewrite the whole vault outside the folder iCloud syncs, so I can open an old version of a note on my MacBook without changing the copy on my iPhone.
 
-## A Small Boundary with a Large Payoff
+## What Belongs in the Synced Folder
 
-iCloud remains responsible for making current notes available on Apple devices.
-Git records how those notes change.
-The private remote keeps that history off the MacBook.
-AI agents can work quickly without making their first draft the only draft.
+I wanted version history for the vault I already use on my MacBook and iPhone.
+iCloud keeps the current notes in sync, and I push my commits to a private GitHub repository so I have a backup and detailed history.
 
-The setup needs no Obsidian plugin and prescribes no scheduler.
-Its useful part is the boundary: the vault is synced, the Git database is not, and each tool remains responsible for the state it actually understands.
+My vault is still a working tree after I move Git's database out of iCloud.
+If I switch branches in that folder, iCloud treats a file Git replaces just like one I change in Obsidian.
+That's why I keep the Git database and my extra worktrees outside the synced folder.
+I can check out last week's vault in one of those worktrees while iCloud keeps today's notes on both devices.
 
 [git-faq]: https://git-scm.com/docs/gitfaq#Documentation/gitfaq.txt-HowdoIsyncaworkingtreeacrosssystems
 [git-init]: https://git-scm.com/docs/git-init#Documentation/git-init.txt---separate-git-dirltgit-dirgt
