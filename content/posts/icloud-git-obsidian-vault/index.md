@@ -1,7 +1,6 @@
 ---
 authors: [daniel-orbach]
 date: 2026-07-29T12:00:00+03:00
-draft: true
 title: "The One Where iCloud and Git Stop Fighting Over Your Obsidian Vault"
 ---
 
