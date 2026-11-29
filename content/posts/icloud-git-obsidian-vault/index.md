@@ -84,7 +84,7 @@ This does not turn iCloud into a Git-aware filesystem, nor does it guarantee tha
 It removes the most consequential shared state from the sync boundary: the repository database itself.
 That is the pragmatic trade I wanted, and it has worked reliably for me.
 
-I use one Mac for Git: the iPhone edits and views notes, iCloud delivers them, and the MacBook commits and pushes them.
+I read and edit notes on either device, and I run Git only on my MacBook.
 
 > **More than one Mac requires more setup.**
 > iCloud syncs the `.git` pointer file along with the vault, but `--separate-git-dir` writes an absolute path to a repository that exists only on the local Mac.
