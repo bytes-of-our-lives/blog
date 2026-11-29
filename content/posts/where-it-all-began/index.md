@@ -2,7 +2,7 @@
 authors:
   - daniel-orbach
   - marom-bracha
-date: 2026-08-05
+date: 2025-08-05
 title: The One Where It All Began
 ---
 
