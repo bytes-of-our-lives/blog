@@ -5,25 +5,19 @@ title: "The One Where iCloud and Git Stop Fighting Over Your Obsidian Vault"
 ---
 
 {{< lead >}}
-iCloud keeps my Obsidian vault available on my MacBook and iPhone.
-Git keeps its history inspectable and recoverable.
-Keeping Git's database outside iCloud lets each tool do its job without asking a file-sync service to understand Git internals.
+I use Obsidian on a MacBook and an iPhone, and I wanted a real backup without installing a community plugin for it.
+iCloud already syncs the notes between the two, and Git already knows how to keep history, so the only job left was to stop them from stepping on each other.
+That took one extra flag on `git init`.
 {{< /lead >}}
 
 ## Version the Vault Before Handing It to an Agent
 
-I use Obsidian on a MacBook and an iPhone.
-iCloud makes that pleasantly uneventful: I write mostly on the MacBook, sometimes write on the phone, and expect the same notes to appear on both.
+iCloud makes syncing pleasantly uneventful: I write mostly on the MacBook, sometimes write on the phone, and expect the same notes to appear on both.
 
 I also let AI agents work in the vault.
-An agent can reorganize, rewrite, or delete more notes in one command than I would touch manually in an afternoon.
-I can review the diff before I commit.
-If an agent mangles a note, I can get the last committed version back.
-
-iCloud and Git answer different questions:
-
-- iCloud answers: *Where is the current version of this file?*
-- Git answers: *What changed, why did it change, and how do I get the previous version back?*
+I don't remember what the change was, but I once asked an agent for a small one and didn't feel confident afterwards, because I had no way to see what it had touched.
+With the vault in Git, I review the diff before I commit, and when an agent mangles a note, I can get the last committed version back.
+That is why I'm comfortable giving agents more autonomy.
 
 I did not arrive at this setup after losing a vault.
 I saw enough warnings about putting a Git repository inside a cloud-synced directory and decided not to produce my own incident report.
