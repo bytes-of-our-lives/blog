@@ -175,14 +175,6 @@ $ git -C "$VAULT" status --short
 # No output: the working tree is clean.
 ```
 
-### When I Commit and Push
-
-I live in the terminal, so I commit when a coherent set of changes is ready.
-Sometimes I ask an agent to review the diff and commit it for me.
-
-Once an iPhone edit reaches my MacBook, I can commit it locally.
-Pushing that commit puts a copy on GitHub.
-
 ## Give the Setup to an Agent
 
 Before an agent moves anything, I want it to find out whether the vault already has a Git history.
@@ -216,12 +208,33 @@ Do not switch branches in the iCloud working tree merely to inspect another
 revision. Use a linked worktree outside iCloud instead.
 ```
 
-## Inspect Revisions Without Making iCloud Replay Them
+## Living With It
 
-If I check out an old revision in the live vault, Git can replace many notes at once.
-iCloud can send those older versions to my iPhone, then send the current ones again when I switch back.
+### When I Commit and Push
 
-I use a detached worktree outside iCloud for the checkout.
+I read and edit notes on either device, and I run Git only on my MacBook.
+Edits from my iPhone sync to the MacBook through iCloud, so I can commit them there like any other change.
+
+I live in the terminal, so I commit when a coherent set of changes is ready.
+Sometimes I ask an agent to review the diff and commit it for me.
+Pushing a commit puts a copy on GitHub.
+
+### What I Keep an Eye On
+
+Four questions tell me the setup is still sound:
+
+- Is the vault kept downloaded, so Git and Obsidian can read every note?
+- Does the Git directory live outside iCloud?
+- Is my last commit on GitHub?
+- Is the working tree clean, so the next diff shows only what the agent did?
+
+### Inspect Revisions Without Making iCloud Replay Them
+
+When I check out an old revision in the live vault, Git can replace many notes at once.
+iCloud can send those older versions to my iPhone, and send the current ones again when I switch back.
+
+So I use a detached worktree outside iCloud for the checkout.
+A worktree is a second checked-out folder for the same repository.
 
 ```shell
 # Replace main with any commit, tag, or branch you want to inspect.
@@ -231,18 +244,8 @@ git -C "$VAULT" worktree add --detach "$HOME/Git/obsidian-review" main
 git -C "$VAULT" worktree remove "$HOME/Git/obsidian-review"
 ```
 
-If my terminal is already open in the vault, I'm still tempted to switch branches for a quick look.
+When my terminal is already open in the vault, I'm still tempted to switch branches for a quick look.
 I keep checkouts that could rewrite the whole vault outside the folder iCloud syncs, so I can open an old version of a note on my MacBook without changing the copy on my iPhone.
-
-## What Belongs in the Synced Folder
-
-I wanted version history for the vault I already use on my MacBook and iPhone.
-iCloud keeps the current notes in sync, and I push my commits to a private GitHub repository so I have a backup and detailed history.
-
-My vault is still a working tree after I move Git's database out of iCloud.
-If I switch branches in that folder, iCloud treats a file Git replaces just like one I change in Obsidian.
-That's why I keep the Git database and my extra worktrees outside the synced folder.
-I can check out last week's vault in one of those worktrees while iCloud keeps today's notes on both devices.
 
 [git-faq]: https://git-scm.com/docs/gitfaq#Documentation/gitfaq.txt-HowdoIsyncaworkingtreeacrosssystems
 [git-init]: https://git-scm.com/docs/git-init#Documentation/git-init.txt---separate-git-dirltgit-dirgt
