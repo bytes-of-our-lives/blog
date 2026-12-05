@@ -1,7 +1,7 @@
 ---
 authors: [daniel-orbach]
 date: 2026-02-16
-draft: true
+draft: false
 title: "The One About Embracing Uncertainty in Project Estimation"
 ---
 
