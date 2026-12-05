@@ -5,36 +5,30 @@ title: "The One Where iCloud and Git Stop Fighting Over Your Obsidian Vault"
 ---
 
 {{< lead >}}
-iCloud keeps my Obsidian vault available on my MacBook and iPhone.
-Git keeps its history inspectable and recoverable.
-Keeping Git's database outside iCloud lets each tool do its job without asking a file-sync service to understand Git internals.
+I use Obsidian on a MacBook and an iPhone, and I wanted a real backup without installing a community plugin for it.
+iCloud already syncs the notes between the two, and Git already knows how to keep history, so the only job left was to stop them from stepping on each other.
+That took one extra flag on `git init`.
 {{< /lead >}}
 
 ## Version the Vault Before Handing It to an Agent
 
-I use Obsidian on a MacBook and an iPhone.
-iCloud makes that pleasantly uneventful: I write mostly on the MacBook, sometimes write on the phone, and expect the same notes to appear on both.
+iCloud makes syncing pleasantly uneventful: I write mostly on the MacBook, sometimes write on the phone, and expect the same notes to appear on both.
 
 I also let AI agents work in the vault.
-An agent can reorganize, rewrite, or delete more notes in one command than I would touch manually in an afternoon.
-I can review the diff before I commit.
-If an agent mangles a note, I can get the last committed version back.
+I don't remember what the change was, but I once asked an agent for a small one and didn't feel confident afterwards, because I had no way to see what it had touched.
+With the vault in Git, I review the diff before I commit, and when an agent mangles a note, I can get the last committed version back.
+That is why I'm comfortable giving agents more autonomy.
 
-iCloud and Git answer different questions:
+## Keep Git Out of the Synced Folder
 
-- iCloud answers: *Where is the current version of this file?*
-- Git answers: *What changed, why did it change, and how do I get the previous version back?*
+### Why the Obvious Setup Is Risky
 
-I did not arrive at this setup after losing a vault.
-I saw enough warnings about putting a Git repository inside a cloud-synced directory and decided not to produce my own incident report.
+I read the warnings about putting a Git repository inside a cloud-synced folder, so I set it up this way from the start.
+The [Git FAQ][git-faq] gives the reason.
+Git touches many files in the repository during a single operation, and iCloud copies files one at a time without knowing they belong together.
+When it copies only some of them, the repository can end up with stale lock files or missing objects.
 
-The concern is well founded.
-The [Git FAQ][git-faq] warns against using a cloud service to synchronize repository state.
-Git updates objects, refs, indexes, and lock files as parts of repository operations.
-A general-purpose sync service sees individual filesystem changes, not the transaction they collectively represent.
-If it propagates a partial state, the result can range from stale locks to missing objects and broken refs.
-
-The obvious setup puts all of that state in the vault:
+The obvious setup puts all of that inside the vault:
 
 ```text
 iCloud Drive/
@@ -49,15 +43,15 @@ iCloud Drive/
             └── logs/
 ```
 
-## Separate the Working Tree from the Git Directory
+### Move the Git Directory Out of iCloud
 
-A Git repository does not require its database to live in a `.git` directory beside the checked-out files.
+Git can keep its database somewhere other than a `.git` directory beside the checked-out files, which are called the working tree.
 
-Git supports a [gitfile][repository-layout]: a small `.git` text file that points to the real Git directory elsewhere.
-The vault remains the **working tree**, while the object database, refs, index, and logs live outside iCloud.
-`git init --separate-git-dir` creates this layout using Git's documented mechanism.
+It does this with a [gitfile][repository-layout]: a small `.git` text file that points to the real Git directory elsewhere.
+The vault stays the working tree, and the object database, refs, index and logs live outside iCloud.
+[`git init --separate-git-dir`][git-init] creates this layout.
 
-The resulting boundary looks like this:
+The result looks like this, with the notes still syncing through iCloud and only Git's database kept out of it:
 
 ```text
 iCloud Drive/
@@ -76,32 +70,21 @@ iCloud Drive/
     └── logs/
 ```
 
-Normal vault content still passes through iCloud.
-Git's internal database does not.
+iCloud still knows nothing about Git, and it could still change a file while Git is reading it.
+Moving the repository database out of iCloud covers the part those warnings are about, and it has worked reliably for me.
 
-This does not turn iCloud into a Git-aware filesystem, nor does it guarantee that a file cannot change while Git is reading it.
-It removes the most consequential shared state from the sync boundary: the repository database itself.
-That is the pragmatic trade I wanted, and it has worked reliably for me.
-
-I read and edit notes on either device, and I run Git only on my MacBook.
-
-> **More than one Mac requires more setup.**
-> iCloud syncs the `.git` pointer file along with the vault, but `--separate-git-dir` writes an absolute path to a repository that exists only on the local Mac.
-> Every Mac running Git therefore needs its own external repository at a path compatible with that shared pointer, and those repositories must exchange history through the Git remote rather than iCloud.
-> It is possible, but one Mac keeps the boundary trivial.
-
-> **A working tree is not the same thing as `git worktree`.**
-> A working tree is any checked-out directory managed by Git.
-> The `git worktree` command creates additional working trees.
-> This setup uses the former concept immediately and the latter command in [Inspect Revisions Without Making iCloud Replay Them](#inspect-revisions-without-making-icloud-replay-them).
+> Setting this up on more than one Mac takes extra work, because the pointer file that iCloud syncs holds an absolute path, so each Mac needs its own repository at that same path and they share history through GitHub.
+> I only use one Mac, which keeps this simple.
 
 ## Create the Backup Repository
+
+### Prepare the Vault
 
 You can set up the backup from the terminal without installing an Obsidian plugin.
 
 First, keep the vault available offline.
-Obsidian's [iCloud guidance][obsidian-icloud] recommends **Keep Downloaded** on current macOS versions.
-An offloaded file is unavailable to both Obsidian and Git; no repository layout changes that.
+Obsidian recommends **Keep Downloaded** on current macOS versions, and its [iCloud guidance][obsidian-icloud] explains how.
+Git can't read an offloaded file any more than Obsidian can, whatever the repository layout.
 
 In Finder, open iCloud Drive and find the folder with the Obsidian icon.
 Open your vault there and check for a note you recognize.
@@ -116,10 +99,10 @@ REPO="OWNER/obsidian-vault"
 
 ### Decide What Belongs in History
 
-Back up the notes, attachments, plugins, and settings you would want to restore.
-Ignore transient interface state and operating-system debris.
+Back up everything you would want to restore, which includes plugins and settings as well as notes and attachments.
+Leave out interface state and macOS metadata.
 
-Put a `.gitignore` like this at the vault root as a useful starting point, not a universal answer:
+Put a `.gitignore` like this at the vault root as a starting point:
 
 ```gitignore
 # Obsidian interface state
@@ -132,14 +115,13 @@ Put a `.gitignore` like this at the vault root as a useful starting point, not a
 .DS_Store
 ```
 
-Obsidian's own [data-storage documentation][obsidian-storage] identifies the workspace files as frequently changing layout state and suggests ignoring them when managing a vault with Git.
-Inspect the rest of `.obsidian/` rather than blindly excluding it; plugin configuration and other settings may be exactly what you want the backup to preserve.
+Obsidian's [docs][obsidian-storage] describe the workspace files as layout state that changes often, and suggest ignoring them when you manage a vault with Git.
+Look through the rest of `.obsidian/` before excluding it, because plugin configuration and other settings may be worth keeping in the backup.
 
 ### Initialize the Separated Repository
 
-> **Existing repositories are moved, not replaced.**
-> If Git already recognizes the vault, inspect its history, remotes, working tree, and destination first.
-> Reinitializing with `--separate-git-dir` moves the existing Git database to the external path while preserving its history and configuration.
+> **When Git already recognizes the vault**, look at its history and remotes, and at the destination path, before you run this.
+> Running `git init --separate-git-dir` again moves the existing Git database to the external path and keeps its history and configuration.
 
 ```shell
 # The destination's parent directory must already exist.
@@ -150,9 +132,9 @@ git -C "$VAULT" init \
     --separate-git-dir="$VAULT_GIT_DIR"
 ```
 
-The [`--separate-git-dir` option][git-init] initializes the real repository at `$VAULT_GIT_DIR` and writes a `.git` pointer file at the vault root.
+This initializes the real repository at `$VAULT_GIT_DIR` and writes a `.git` pointer file at the vault root.
 
-Review any uncommitted changes before creating the next snapshot:
+Before the first commit, review what will go into it:
 
 ```shell
 git -C "$VAULT" add -A
@@ -161,7 +143,7 @@ git -C "$VAULT" diff --cached
 git -C "$VAULT" commit -m "Initial backup commit of Obsidian vault"
 ```
 
-If the repository does not already have a remote, create a private GitHub repository and push:
+When the repository has no remote yet, create a private GitHub repository and push:
 
 ```shell
 gh repo create "$REPO" \
@@ -174,12 +156,12 @@ gh repo create "$REPO" \
 
 The GitHub CLI follows the gitfile when it inspects `--source`, so the vault behaves like an ordinary local repository even though its database lives elsewhere.
 
-### Verify the Boundary
+### Check That It Worked
 
 ```console
 $ file "$VAULT/.git"
 .../MyVault/.git: ASCII text
-# A pointer file, not a directory.
+# The .git entry is a small pointer file.
 
 $ git -C "$VAULT" rev-parse --absolute-git-dir
 /Users/you/Git/obsidian-vault.git
@@ -192,14 +174,6 @@ origin  git@github.com:OWNER/obsidian-vault.git (push)
 $ git -C "$VAULT" status --short
 # No output: the working tree is clean.
 ```
-
-### When I Commit and Push
-
-I live in the terminal, so I commit when a coherent set of changes is ready.
-Sometimes I ask an agent to review the diff and commit it for me.
-
-Once an iPhone edit reaches my MacBook, I can commit it locally.
-Pushing that commit puts a copy on GitHub.
 
 ## Give the Setup to an Agent
 
@@ -234,12 +208,33 @@ Do not switch branches in the iCloud working tree merely to inspect another
 revision. Use a linked worktree outside iCloud instead.
 ```
 
-## Inspect Revisions Without Making iCloud Replay Them
+## Living With It
 
-If I check out an old revision in the live vault, Git can replace many notes at once.
-iCloud can send those older versions to my iPhone, then send the current ones again when I switch back.
+### When I Commit and Push
 
-I use a detached worktree outside iCloud for the checkout.
+I read and edit notes on either device, and I run Git only on my MacBook.
+Edits from my iPhone sync to the MacBook through iCloud, so I can commit them there like any other change.
+
+I live in the terminal, so I commit when a coherent set of changes is ready.
+Sometimes I ask an agent to review the diff and commit it for me.
+Pushing a commit puts a copy on GitHub.
+
+### What I Keep an Eye On
+
+Four questions tell me the setup is still sound:
+
+- Is the vault kept downloaded, so Git and Obsidian can read every note?
+- Does the Git directory live outside iCloud?
+- Is my last commit on GitHub?
+- Is the working tree clean, so the next diff shows only what the agent did?
+
+### Inspect Revisions Without Making iCloud Replay Them
+
+When I check out an old revision in the live vault, Git can replace many notes at once.
+iCloud can send those older versions to my iPhone, and send the current ones again when I switch back.
+
+So I use a detached worktree outside iCloud for the checkout.
+A worktree is a second checked-out folder for the same repository.
 
 ```shell
 # Replace main with any commit, tag, or branch you want to inspect.
@@ -249,18 +244,8 @@ git -C "$VAULT" worktree add --detach "$HOME/Git/obsidian-review" main
 git -C "$VAULT" worktree remove "$HOME/Git/obsidian-review"
 ```
 
-If my terminal is already open in the vault, I'm still tempted to switch branches for a quick look.
+When my terminal is already open in the vault, I'm still tempted to switch branches for a quick look.
 I keep checkouts that could rewrite the whole vault outside the folder iCloud syncs, so I can open an old version of a note on my MacBook without changing the copy on my iPhone.
-
-## What Belongs in the Synced Folder
-
-I wanted version history for the vault I already use on my MacBook and iPhone.
-iCloud keeps the current notes in sync, and I push my commits to a private GitHub repository so I have a backup and detailed history.
-
-My vault is still a working tree after I move Git's database out of iCloud.
-If I switch branches in that folder, iCloud treats a file Git replaces just like one I change in Obsidian.
-That's why I keep the Git database and my extra worktrees outside the synced folder.
-I can check out last week's vault in one of those worktrees while iCloud keeps today's notes on both devices.
 
 [git-faq]: https://git-scm.com/docs/gitfaq#Documentation/gitfaq.txt-HowdoIsyncaworkingtreeacrosssystems
 [git-init]: https://git-scm.com/docs/git-init#Documentation/git-init.txt---separate-git-dirltgit-dirgt
