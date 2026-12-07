@@ -184,6 +184,16 @@ The [article lifecycle decision][lifecycle] describes the original workflow with
 
 ## Maintaining the Site
 
+### Web Analytics
+
+Cloudflare Web Analytics runs only in Hugo's `production` environment, including explicit local production builds.
+The public site token is configured at `params.analytics.cloudflare.token` in `hugo.yaml`; it is not an API credential.
+The `development` and `preview` environments omit the beacon.
+
+The beacon lives in `layouts/_partials/analytics/cloudflare.html`; Congo invokes it through `extend-footer.html`.
+When changing themes, connect the new theme's footer hook to the same analytics partial.
+Keep Cloudflare Pages automatic Web Analytics injection disabled on the preview project so previews respect the build environment.
+
 ### Hugo Dependencies
 
 The deployment workflow intentionally installs the latest stable Hugo release. This keeps the toolchain current and

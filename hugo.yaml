@@ -32,6 +32,11 @@ module:
     - path: github.com/jpanther/congo/v2
 
 params:
+  analytics:
+    cloudflare:
+      # Public Web Analytics site token, not a Cloudflare API credential.
+      token: "3732511ac3304339a18b2630fd8a6d8e"
+
   mainSections:
     - posts
 
