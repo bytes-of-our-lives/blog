@@ -69,11 +69,11 @@ Reassign the Issue when responsibility changes.
 New articles start with `draft: true`. Preview drafts locally with:
 
 ```shell
-hugo server --buildDrafts
+hugo server --environment preview
 ```
 
-Add `--buildFuture` (or `-F`) when the article's `date` is intentionally in the future; `--buildDrafts` alone still
-hides future-dated content.
+The `preview` environment includes drafts and future-dated articles, matching hosted pull request previews.
+These defaults live in `config/preview/hugo.yaml`, so the environment is enough to select them.
 
 `draft: true` keeps an article out of the production site; it does not make the article confidential. Branches, pull
 requests, commit history, and hosted pull request previews are public, and those previews intentionally render draft

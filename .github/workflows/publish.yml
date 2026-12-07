@@ -69,8 +69,8 @@ jobs:
         env:
           # Using runner.temp ensures cache isolation between workflow runs.
           HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
-          # Production builds enable optimizations and proper environment-specific features.
-          HUGO_ENVIRONMENT: production
+          # PR validation uses the same environment as hosted previews.
+          HUGO_ENVIRONMENT: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
         run: |
           hugo \
             --minify \
