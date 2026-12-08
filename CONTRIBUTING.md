@@ -72,7 +72,7 @@ New articles start with `draft: true`. Preview drafts locally with:
 hugo server --environment preview
 ```
 
-The `preview` environment includes drafts and future-dated articles, matching hosted pull request previews.
+The `preview` environment includes drafts (`--buildDrafts`) and future-dated (`--buildFuture`) articles, matching hosted pull request previews.
 These defaults live in `config/preview/hugo.yaml`, so the environment is enough to select them.
 
 `draft: true` keeps an article out of the production site; it does not make the article confidential. Branches, pull
@@ -192,7 +192,8 @@ The `development` and `preview` environments omit the beacon.
 
 The beacon lives in `layouts/_partials/analytics/cloudflare.html`; Congo invokes it through `extend-footer.html`.
 When changing themes, connect the new theme's footer hook to the same analytics partial.
-Keep Cloudflare Pages automatic Web Analytics injection disabled on the preview project so previews respect the build environment.
+Cloudflare Pages can add its own analytics script to deployed pages, even when Hugo omits it.
+Leave Web Analytics disabled in the preview project's Metrics tab to keep analytics off hosted previews.
 
 ### Hugo Dependencies
 
