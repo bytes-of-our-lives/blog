@@ -69,11 +69,11 @@ Reassign the Issue when responsibility changes.
 New articles start with `draft: true`. Preview drafts locally with:
 
 ```shell
-hugo server --buildDrafts
+hugo server --environment preview
 ```
 
-Add `--buildFuture` (or `-F`) when the article's `date` is intentionally in the future; `--buildDrafts` alone still
-hides future-dated content.
+The `preview` environment includes drafts (`--buildDrafts`) and future-dated (`--buildFuture`) articles, matching hosted pull request previews.
+These defaults live in `config/preview/hugo.yaml`, so the environment is enough to select them.
 
 `draft: true` keeps an article out of the production site; it does not make the article confidential. Branches, pull
 requests, commit history, and hosted pull request previews are public, and those previews intentionally render draft
@@ -183,6 +183,17 @@ metadata changes, update the archetype and this guide together.
 The [article lifecycle decision][lifecycle] describes the original workflow with the Articles Project.
 
 ## Maintaining the Site
+
+### Web Analytics
+
+Cloudflare Web Analytics runs only in Hugo's `production` environment, including explicit local production builds.
+The public site token is configured at `params.analytics.cloudflare.token` in `hugo.yaml`; it is not an API credential.
+The `development` and `preview` environments omit the beacon.
+
+The beacon lives in `layouts/_partials/analytics/cloudflare.html`; Congo invokes it through `extend-footer.html`.
+When changing themes, connect the new theme's footer hook to the same analytics partial.
+Cloudflare Pages can add its own analytics script to deployed pages, even when Hugo omits it.
+Leave Web Analytics disabled in the preview project's Metrics tab to keep analytics off hosted previews.
 
 ### Hugo Dependencies
 

@@ -1,0 +1,4 @@
+# Reviewers need to inspect unfinished and scheduled articles before publication.
+# Preview sites are public: draft and future content is unpublished, not confidential.
+buildDrafts: true
+buildFuture: true
