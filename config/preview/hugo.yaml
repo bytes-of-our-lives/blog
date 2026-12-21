@@ -2,3 +2,6 @@
 # Preview sites are public: draft and future content is unpublished, not confidential.
 buildDrafts: true
 buildFuture: true
+
+# Both the branch alias and each deployment URL serve the site at the root.
+baseURL: /
